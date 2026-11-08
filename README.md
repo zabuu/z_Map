@@ -133,7 +133,7 @@ Live gathering requires a separately installed zAPI 2.4 or later DLL. Fully exit
 - Ctrl-click: save a pin. Right-click the pin to remove it. Up to 100 pins are saved.
 - Drag the title to move the window, the bottom-right grip to resize, and **[ ]** for full screen. Escape closes it.
 
-Window position, size, view, style and pins save automatically. Your player marker is the native directional minimap arrow; party and raid markers are circles with a dark rim and the client's class colors. Hover a group marker to see the member's name and class. On the large map, player/group markers keep their screen size while gathering icons scale with zoom. On the minimap, group markers share gathering's zoom multiplier. Marker hover targets allow normal dragging, scrolling and Ctrl-click pin placement.
+Window position, size, view, style and pins save automatically. Your player marker is the native directional minimap arrow; party and raid markers are circles with a dark rim and the client's class colors. Hover a group marker to see the member's name and class. In battlegrounds, the large map, zMap minimap and HUD show the stock objective icons (Alterac Valley towers and graveyards, Arathi Basin nodes) and the Warsong Gulch flags; hover an icon for its owner or the flag carrier. While you are dead or a ghost, a tombstone marks your corpse on the large map, the zMap minimap and the HUD. On the minimap a distant corpse stays pinned to the rim in its direction, like the stock corpse arrow. Hover the large-map tombstone to see how many yards away it is; `/zmap corpse` centers the map on it. On the large map, player/group markers keep their screen size while gathering icons scale with zoom. On the minimap, group markers share gathering's zoom multiplier. Marker hover targets allow normal dragging, scrolling and Ctrl-click pin placement.
 
 Group positions can span both continents when the native client reports them. zMap briefly selects the hidden stock world map for one batched query, restores its previous selection and skips queries while the original map is open. Cached distant positions expire after five seconds; offline/departed members are removed. No peer sync or zAPI update is required, and unavailable positions are not guessed.
 
@@ -160,6 +160,7 @@ Group positions can span both continents when the native client reports them. zM
 | `/zmap hud position` | Open live HUD horizontal/vertical offset sliders |
 | `/zmap blizzard` | Open the original map, including other addons' normal map integrations |
 | `/zmap replace` | Toggle which map M opens |
+| `/zmap corpse` | Open zMap centered on your corpse while dead |
 | `/zmap player` | Center on the player each time zMap opens |
 | `/zmap last` | Reopen the saved view (default) |
 | `/zmap reset` | Fit the whole world |

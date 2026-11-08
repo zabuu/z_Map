@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.13.0 — November 8, 2026
+
+- Battleground objectives now show like on the stock map: Alterac Valley towers, bunkers, graveyards and mines, Arathi Basin nodes, and any other objectives the client lists, using the client's own POI icons. Icons switch when an objective is assaulted or captured.
+- Warsong Gulch flags show where they are, carried or dropped, with the stock flag icons. Hovering a flag names the carrier when it is you or someone in your raid; hovering an objective shows its name and who controls it.
+- Shown on the large map, the zMap minimap and the HUD. Icons do not block dragging or zooming. Nothing is read or drawn outside battlegrounds.
+- Uses only native 1.12 calls (map landmarks, battlefield flag positions). Landmarks are reread once a second and immediately on world-state updates; flags follow every position sample.
+- New module `Battleground.lua`: **restart WoW once** so the client loads it.
+
+## 1.12.0 — November 8, 2026
+
+- Added a corpse marker. While you are dead or a ghost, a tombstone shows where your body lies on the large map, the zMap minimap and the HUD. It disappears when you are resurrected.
+- The body's position is recorded the moment you die, even with every map closed. As a ghost, the client's own corpse report takes over whenever it covers the current zone, so a graveyard in a neighbouring zone still keeps the recorded spot. The location is saved per character and survives `/reload` and relogging while dead.
+- On the zMap minimap a distant corpse stays pinned to the rim in its direction, like the stock corpse arrow. The large-map tombstone shows its distance in yards on hover and does not block dragging or zooming. `/zmap corpse` opens the map centered on it.
+- New file `Media/Corpse.tga` and module `Corpse.lua`: **restart WoW once** so the client picks them up.
+
+## 1.11.0 — November 5, 2026
+
+- Added a Track menu (atlas header, or `/zmap track`) with pfQuest's sixteen tracking categories: town services, rares, chests, herbs, mines and fishing pools. Icons, tooltips, faction filtering and per-node herb/ore/chest icons match pfQuest, so pfQuest, pfQuest-turtle and pfExtend no longer need to be loaded for map icons.
+- Tracking data is a 0.3 MB generated file (`TrackingData.lua`) of compact strings. Only enabled categories are decoded, in time slices, into a 1024-yard grid with numeric keys; minimap queries reuse their scratch arrays and allocate nothing.
+- First run imports pfQuest's tracked categories when pfQuest is still loaded; otherwise starts with auctioneer, banker, flight master, mailbox, spirit healer and stable master. Icons show on the atlas and zMap minimap (toggle in the menu) and optionally on the HUD.
+- The HUD's 9.6 MB wall database moved to the load-on-demand addon `z_Map_HUD`. It is loaded the first time the HUD needs walls and is never loaded while the HUD stays off.
+- HUD wall queries reuse their task and result tables (about 9x less garbage per query while moving). Party/raid HUD dots are sampled at the 20 Hz refresh and reprojected every frame, instead of up to 40 position queries per frame.
+- The existing pfQuest bridge is unchanged and still works when pfQuest is loaded.
+
 ## 1.10.2 — November 4, 2026
 
 - Fixed world gathering icons applying UI scaling twice to normalized zAPI screen coordinates. Their anchors now use UIParent's dimensions once, including at 0.9 UI scale.
