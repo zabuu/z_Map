@@ -4,7 +4,7 @@ local min,max,abs=math.min,math.max,math.abs
 BINDING_HEADER_ZSUITE=BINDING_HEADER_ZSUITE or "zSuite"
 BINDING_NAME_ZMAP_TOGGLE="Toggle zMap"
 BINDING_NAME_ZMAP_HUD="Toggle zMap HUD"
-local defaults={replace=true,style="hybrid",interiors="auto",floorArt=true,follow=false,reopen="last",width=1000,height=690,pins={}}
+local defaults={replace=true,style="hybrid",interiors="auto",floorArt=true,follow=false,reopen="player",width=1000,height=690,pins={}}
 local classColors={
     WARRIOR={r=.78,g=.61,b=.43},MAGE={r=.41,g=.8,b=.94},ROGUE={r=1,g=.96,b=.41},
     DRUID={r=1,g=.49,b=.04},HUNTER={r=.67,g=.83,b=.45},SHAMAN={r=0,g=.44,b=.87},
@@ -124,6 +124,9 @@ function M:Resize()
 end
 function M:FindMe(keepZoom)
     self:SamplePlayer(true)
+    self:CenterOnPlayer(keepZoom)
+end
+function M:CenterOnPlayer(keepZoom)
     local p=self.player
     if not p then self:Print("The client has no map position here yet. Use Search to browse an area."); return end
     if keepZoom then self.focus=p.zone;self.view.space=p.space;self.animation=nil
@@ -445,7 +448,10 @@ function M:BuildUI()
         if self.hudPositionPanel then self.hudPositionPanel:Hide() end
         self.mapChanged=true; self:SamplePlayer(true); self:Resize()
         self.gatherElapsed=0;self:SampleGather()
-        if zMapDB.reopen=="player" then self:FindMe() end
+        -- Battlegrounds always open on the whole BG map; elsewhere on the player.
+        local p=self.player
+        if p and p.zone and p.space~="world" and self:InBattleground() then self:FocusZone(p.zone)
+        elseif zMapDB.reopen=="player" and p then self:CenterOnPlayer() end
         self.dirty=true
     end)
     f:SetScript("OnHide",function()
@@ -539,6 +545,8 @@ function M:Initialize()
     self:InitializeCorpse()
     self:InitializeBattleground()
     if type(zMapDB.pins)~="table" then zMapDB.pins={} end
+    -- 1.13.1 makes "open on the player" the default once; /zmap last restores the old view.
+    if not zMapDB.reopenDefault then zMapDB.reopen="player";zMapDB.reopenDefault=1 end
     if zMapDB.layoutVersion~=self.data.layoutVersion then
         for _,pin in ipairs(zMapDB.pins) do
             if pin.space=="world" and type(pin.x)=="number" and type(pin.y)=="number" then
@@ -594,6 +602,7 @@ SlashCmdList["ZMAP"]=function(message)
         if zMapDB.hudEnabled then M:HUDStatus() end
         M:RestedStatus()
     elseif message=="corpse" then M:FindCorpse()
+    elseif message=="bg minimap" then M:SetNativeBattlegroundMinimap(zMapDB.bgNativeMinimap==false)
     elseif message=="track" or string.sub(message,1,6)=="track " then M:TrackingCommand(string.sub(message,7))
     elseif message=="nodes reset" then M:ResetGatherVisibility()
     elseif message=="sync" or message=="sync status" then M:SyncStatus()
@@ -613,7 +622,7 @@ SlashCmdList["ZMAP"]=function(message)
     elseif message=="rested status" then M:RestedStatus()
     elseif message=="hud quests" then zMapDB.hudQuests=not zMapDB.hudQuests;M:RefreshSettingsPanel();M:Print("HUD quests: "..(zMapDB.hudQuests and "on" or "off")..".")
     elseif message=="help" then
-        M:Print("/zmap, /zmap hud, /zmap hud settings, /zmap hud center, /zmap hud align, /zmap hud position, /zmap hud quests, /zmap hud height, /zmap hud status, /zmap rested, /zmap rested status, /zmap sync status, /zmap sync now, /zmap transfer, /zmap settings, /zmap track, /zmap track <category|status|minimap|hud|none>, /zmap nodes, /zmap nodes reset, /zmap transit, /zmap blizzard, /zmap replace, /zmap corpse, /zmap player, /zmap last, /zmap reset, /zmap status. Wheel zooms; drag pans; Ctrl-click drops a pin.")
+        M:Print("/zmap, /zmap hud, /zmap hud settings, /zmap hud center, /zmap hud align, /zmap hud position, /zmap hud quests, /zmap hud height, /zmap hud status, /zmap rested, /zmap rested status, /zmap sync status, /zmap sync now, /zmap transfer, /zmap settings, /zmap track, /zmap track <category|status|minimap|hud|none>, /zmap nodes, /zmap nodes reset, /zmap transit, /zmap blizzard, /zmap replace, /zmap corpse, /zmap bg minimap, /zmap player, /zmap last, /zmap reset, /zmap status. Wheel zooms; drag pans; Ctrl-click drops a pin.")
     else M:Toggle() end
 end
 local events=CreateFrame("Frame")

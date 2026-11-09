@@ -207,8 +207,63 @@ function M:RenderBattleground()
     place(self,flags,"flag",bg.flags,bg.flagCount,sizes.flag,bg.revision)
     self.bgShown=true
 end
+-- In battlegrounds the game's own minimap stays visible by default, so its
+-- tracking blips (Track Humanoids, party/raid dots) are never covered by the
+-- atlas minimap. Objectives and flags are drawn on a transparent layer above it.
+function M:UseNativeBattlegroundMinimap()
+    return zMapDB.bgNativeMinimap~=false and self:InBattleground()
+end
+function M:CreateBattlegroundOverlay()
+    local frame=CreateFrame("Frame",nil,Minimap);frame:SetAllPoints(Minimap)
+    frame:SetFrameLevel(Minimap:GetFrameLevel()+2)
+    local ctx=setmetatable({frame=frame,viewport=Minimap,view={x=0,y=0,width=140,height=140,scale=1,space="world"},
+        layers={markers=frame},bgOverlay=true,smoothFollow=false},{__index=M})
+    frame:Hide();self.bgOverlay=ctx;return ctx
+end
+function M:HideBattlegroundOverlay()
+    local ctx=self.bgOverlay
+    if ctx and ctx.frame:IsShown() then ctx:HideBattleground();ctx.frame:Hide() end
+end
+function M:NativeMinimapSpan()
+    local extra=zMapDB.minimapExtraZoom;zMapDB.minimapExtraZoom=0
+    local span=self:MinimapSpan();zMapDB.minimapExtraZoom=extra
+    return span
+end
+function M:UpdateBattlegroundOverlay(sample,pose)
+    local bg=M.bg
+    if not Minimap or not Minimap:IsShown() or Minimap.IsVisible and not Minimap:IsVisible() or
+        not self:InBattleground() or self.miniContext and self.miniContext.frame:IsShown() then
+        self:HideBattlegroundOverlay();return
+    end
+    local large=self.frame and self.frame:IsShown()
+    if sample and not large then self:SamplePlayer() end
+    local p=pose or self.player
+    if not p or not bg or bg.n==0 and bg.flagCount==0 then self:HideBattlegroundOverlay();return end
+    local ctx=self.bgOverlay or self:CreateBattlegroundOverlay();local v=ctx.view
+    local w,h=Minimap:GetWidth(),Minimap:GetHeight()
+    if w<30 or h<30 then self:HideBattlegroundOverlay();return end
+    v.x=p.x;v.y=p.y;v.space=p.space;v.width=w;v.height=h;v.scale=math.min(w,h)/self:NativeMinimapSpan()
+    ctx.player=p;ctx.group=self.group
+    if not ctx.frame:IsShown() then ctx.frame:Show() end
+    ctx:RenderBattleground()
+    -- The minimap is round: hide icons past its rim instead of a square edge.
+    local radius=math.min(w,h)/2-5
+    for _,list in ipairs({rawget(ctx,"bgPOIMarkers") or {},rawget(ctx,"bgFlagMarkers") or {}}) do
+        for _,marker in ipairs(list) do
+            if marker:IsShown() and marker.zMapPointX then
+                local dx,dy=marker.zMapPointX-w/2,marker.zMapPointY-h/2
+                if dx*dx+dy*dy>radius*radius then marker:Hide() end
+            end
+        end
+    end
+end
+function M:SetNativeBattlegroundMinimap(enabled)
+    zMapDB.bgNativeMinimap=enabled and true or false;self.miniRenderKey=nil
+    self:Print("Battleground minimap: "..(enabled and "game minimap with zMap objectives on top (tracking stays visible)" or "zMap minimap")..".")
+end
 function M:InitializeBattleground()
     battleground()
+    if zMapDB.bgNativeMinimap==nil then zMapDB.bgNativeMinimap=true end
     local events=CreateFrame("Frame");self.bgEvents=events
     events:RegisterEvent("UPDATE_WORLD_STATES");events:RegisterEvent("PLAYER_ENTERING_WORLD")
     events:SetScript("OnEvent",function()

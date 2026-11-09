@@ -291,7 +291,8 @@ function M:DungeonMinimapState(player)
 end
 function M:UpdateAtlasMinimap(elapsed)
     if not zMapDB.minimapOverride or not self.miniWorld or not Minimap or
-        not Minimap:IsShown() or Minimap.IsVisible and not Minimap:IsVisible() or WorldMapFrame and WorldMapFrame:IsShown() then
+        not Minimap:IsShown() or Minimap.IsVisible and not Minimap:IsVisible() or WorldMapFrame and WorldMapFrame:IsShown() or
+        self:UseNativeBattlegroundMinimap() then
         self:HideAtlasMinimap();return
     end
     local large=self.frame and self.frame:IsShown()
@@ -395,13 +396,14 @@ function M:InitializeMinimap()
         end
         if miniElapsed>=.1 then
             local elapsed=miniElapsed;miniElapsed=0
-            self:UpdateAtlasMinimap(elapsed);self:UpdatePFQuest(elapsed);self:UpdateTracking()
+            self:UpdateAtlasMinimap(elapsed);self:UpdateBattlegroundOverlay(true);self:UpdatePFQuest(elapsed);self:UpdateTracking()
         end
         local mini=self.miniContext and self.miniContext.frame:IsShown()
         local hud=zMapDB.hudEnabled and not (self.frame and self.frame:IsShown())
         local pose=(mini or hud) and self:ReadFollowPlayer()
         self:UpdateRested(dt,pose)
-        if mini then self:UpdateMinimapMotion(pose) end
+        if mini then self:UpdateMinimapMotion(pose)
+        elseif self.bgOverlay and self.bgOverlay.frame:IsShown() then self:UpdateBattlegroundOverlay(false,self:ReadFollowPlayer()) end
         self:UpdateHUD(dt,pose)
         self:UpdateWorldGatherIcons(dt)
         -- Repair ordering after rendering/integration updates, even on frames

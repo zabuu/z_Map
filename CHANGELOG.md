@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.1 — November 9, 2026
+
+- In battlegrounds the game's own minimap now stays visible instead of the zMap minimap, so hunter tracking (Track Humanoids and the like) and party/raid dots are no longer covered. zMap draws the objective icons and flags on a see-through layer on top of it, sized to the minimap's zoom and clipped to its round edge. Clicking an icon still pings the minimap.
+- Opening zMap now centers on you every time, instead of the last view you left it on. In a battleground it always opens on the whole BG map. Existing settings switch to this once; `/zmap last` brings back the old behavior.
+- This also works when the zMap minimap option is off. `/zmap bg minimap` switches back to the zMap minimap in battlegrounds. Outside battlegrounds nothing changes.
+
 ## 1.13.0 — November 8, 2026
 
 - Battleground objectives now show like on the stock map: Alterac Valley towers, bunkers, graveyards and mines, Arathi Basin nodes, and any other objectives the client lists, using the client's own POI icons. Icons switch when an objective is assaulted or captured.
